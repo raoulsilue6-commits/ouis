@@ -1,0 +1,270 @@
+/* ===========================
+   FAVORITES - Dark Theme
+   =========================== */
+
+/* Bouton Favori */
+.favorite-btn {
+    background: var(--bg-surface-light, #1a1a26);
+    color: var(--text-secondary, #9ca3af);
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.favorite-btn:hover {
+    background: rgba(255, 61, 90, 0.15);
+    color: #ff3d5a;
+    border-color: #ff3d5a;
+    transform: none;
+}
+
+.favorite-btn.favorite-active {
+    background: rgba(255, 61, 90, 0.15);
+    color: #ff3d5a;
+    border-color: #ff3d5a;
+    box-shadow: 0 0 16px rgba(255, 61, 90, 0.15);
+}
+
+.favorite-btn.favorite-active:hover {
+    background: rgba(255, 61, 90, 0.25);
+}
+
+/* Compteur de favoris */
+#favorites-count {
+    background: #ff3d5a;
+    color: white;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: -6px;
+}
+
+/* Notifications */
+#notification-container {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10000;
+    max-width: 380px;
+}
+
+.notification {
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transform: translateY(-16px);
+    transition: all 0.3s ease;
+    animation: notifSlide 0.3s ease forwards;
+    backdrop-filter: blur(10px);
+}
+
+@keyframes notifSlide {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.notification-success {
+    background: rgba(0, 230, 118, 0.15);
+    color: #00e676;
+    border: 1px solid rgba(0, 230, 118, 0.25);
+}
+
+.notification-error {
+    background: rgba(255, 61, 90, 0.15);
+    color: #ff3d5a;
+    border: 1px solid rgba(255, 61, 90, 0.25);
+}
+
+.notification-info {
+    background: rgba(0, 212, 255, 0.15);
+    color: #00d4ff;
+    border: 1px solid rgba(0, 212, 255, 0.25);
+}
+
+/* Favorites Container Navbar */
+.favorites-container {
+    position: relative;
+    display: inline-block;
+}
+
+.favorites-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--bg-surface-light, #1a1a26);
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+    border-radius: 10px;
+    margin: 0 0.25rem;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.favorites-btn::before {
+    display: none;
+}
+
+.favorites-btn:hover {
+    border-color: #ff3d5a;
+    background: rgba(255, 61, 90, 0.1);
+    transform: none;
+    box-shadow: 0 0 16px rgba(255, 61, 90, 0.15);
+}
+
+.favorites-icon {
+    font-size: 1.1rem;
+    z-index: 1;
+}
+
+.favorites-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #ff3d5a;
+    color: white;
+    border: 2px solid var(--bg-primary, #0a0a0f);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: none;
+}
+
+.favorites-notification {
+    display: none;
+}
+
+/* Tooltip */
+.favorites-tooltip {
+    position: absolute;
+    bottom: -36px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-surface, #12121a);
+    color: var(--text-primary, #f0f0f0);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease;
+    z-index: 1000;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+}
+
+.favorites-tooltip .tooltip-arrow {
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 5px solid var(--bg-surface, #12121a);
+}
+
+.favorites-container:hover .favorites-tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Mobile */
+#favorites-count-mobile {
+    background: #ff3d5a;
+    color: white;
+    border-radius: 10px;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    margin-left: 0.5rem;
+    display: inline-block;
+    min-width: 18px;
+    text-align: center;
+}
+
+/* Badge Favori sur image */
+.favorite-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 61, 90, 0.85);
+    backdrop-filter: blur(6px);
+    color: white;
+    padding: 0.35rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    border: 1px solid rgba(255, 61, 90, 0.4);
+}
+
+.favorite-badge::before {
+    content: '\2764\FE0F';
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #notification-container {
+        top: 8px;
+        right: 8px;
+        left: 8px;
+        max-width: none;
+    }
+
+    .favorite-btn {
+        padding: 0.45rem 0.7rem;
+        font-size: 0.8rem;
+    }
+
+    .favorites-btn {
+        width: 36px;
+        height: 36px;
+        margin: 0 0.15rem;
+        border-radius: 8px;
+    }
+
+    .favorites-count {
+        width: 18px;
+        height: 18px;
+        font-size: 0.6rem;
+        top: -5px;
+        right: -5px;
+    }
+
+    .favorites-icon {
+        font-size: 1rem;
+    }
+}

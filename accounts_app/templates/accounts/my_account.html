@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .my-account-container { max-width: 1100px; margin: 0 auto; padding: 0 1rem 3rem; }
+    .account-header { margin-bottom: 1.5rem; border-bottom: 2px solid var(--accent-cyan); padding-bottom: 1.25rem; }
+    .account-header h1 { font-size: 2rem; margin: 0 0 0.3rem 0; color: var(--text-primary); font-weight: 800; }
+    .account-welcome { font-size: 0.95rem; color: var(--text-secondary); margin: 0; }
+    .account-welcome strong { color: var(--accent-cyan); }
+
+    .account-tabs { background: var(--bg-surface); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-color); }
+    .tabs-navigation { display: flex; flex-wrap: wrap; background: var(--bg-surface-light); border-bottom: 1px solid var(--border-color); }
+    .tab-btn { flex: 1; min-width: 120px; padding: 0.85rem 1rem; border: none; background: transparent; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); transition: all var(--transition); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; }
+    .tab-btn:hover { color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+    .tab-btn.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); background: transparent; }
+    .tabs-content { padding: 1.75rem; }
+    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.75rem; }
+    .section-title h2 { font-size: 1.3rem; margin: 0; color: var(--text-primary); font-weight: 700; }
+
+    .profile-card { display: grid; grid-template-columns: 180px 1fr; gap: 2rem; background: var(--bg-surface-light); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); }
+    .profile-picture-section { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+    .profile-picture-container { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; background: var(--bg-surface); border: 3px solid var(--accent-cyan); }
+    .profile-picture { width: 100%; height: 100%; object-fit: cover; }
+    .profile-picture-default { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-surface-hover); color: var(--accent-cyan); font-size: 2.5rem; font-weight: 800; }
+    .btn-edit-profile { padding: 0.6rem 1rem; background: var(--accent-cyan); color: var(--bg-primary); border: none; border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; display: inline-block; font-weight: 700; transition: all var(--transition); width: 100%; text-align: center; font-size: 0.85rem; }
+    .btn-edit-profile:hover { background: #33ddff; box-shadow: var(--shadow-cyan); }
+
+    .profile-info { display: flex; flex-direction: column; gap: 1rem; }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .info-item { background: var(--bg-surface); padding: 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid var(--accent-cyan); border: 1px solid var(--border-color); border-left: 3px solid var(--accent-cyan); }
+    .info-item label { display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .info-item p { margin: 0; color: var(--text-primary); font-size: 0.95rem; }
+    .email-info { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .email-info p { margin: 0; }
+
+    .badge { padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .badge-verified { background: var(--accent-green-dim); color: var(--accent-green); }
+    .badge-unverified { background: rgba(255, 171, 0, 0.15); color: var(--accent-amber); }
+    .profile-actions { margin-top: 0.5rem; }
+
+    .addresses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+    .address-card { background: var(--bg-surface-light); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; transition: all var(--transition); position: relative; }
+    .address-card:hover { border-color: var(--border-hover); box-shadow: var(--shadow-cyan); transform: translateY(-3px); }
+    .address-card.default-address { border-color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+    .address-badge { position: absolute; top: -6px; right: 12px; background: var(--accent-cyan); color: var(--bg-primary); padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-weight: 700; font-size: 0.68rem; }
+    .address-content h3 { margin: 0 0 0.75rem 0; color: var(--text-primary); font-size: 1.05rem; }
+    .address-details { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.75rem; }
+    .address-details p { margin: 0.2rem 0; }
+    .delivery-notes { background: rgba(255,255,255,0.03); padding: 0.5rem 0.6rem; border-left: 2px solid var(--accent-cyan); margin-top: 0.5rem !important; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .address-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; padding-top: 0.75rem; border-top: 1px solid var(--border-color); }
+    .address-actions .btn { flex: 1; min-width: 80px; padding: 0.45rem 0.6rem; font-size: 0.8rem; }
+
+    .theme-section { background: var(--bg-surface-light); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); }
+    .theme-section h3, .theme-section h4 { color: var(--text-primary); }
+    .theme-description { color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.85rem; }
+    .theme-subsection { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); }
+    .theme-subsection:last-child { border-bottom: none; }
+    .theme-subsection h4 { margin-bottom: 0.75rem; color: var(--text-primary); font-size: 1rem; }
+    .backgrounds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .background-card { cursor: pointer; transition: all var(--transition); }
+    .background-preview { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); border: 2px solid var(--border-color); margin-bottom: 0.5rem; transition: all var(--transition); }
+    .background-card:hover .background-preview { border-color: var(--accent-cyan); box-shadow: var(--shadow-cyan); transform: scale(1.03); }
+    .background-radio { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 600; color: var(--text-secondary); font-size: 0.8rem; }
+    .background-radio input[type="radio"] { cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent-cyan); }
+    .theme-actions { text-align: center; padding-top: 1rem; }
+    .theme-hint { color: var(--text-muted); font-size: 0.8rem; margin: 0; }
+    .current-theme-badge { display: inline-block; background: var(--accent-cyan); color: var(--bg-primary); padding: 0.5rem 1rem; border-radius: var(--radius-full); font-size: 0.82rem; font-weight: 700; margin-bottom: 1rem; }
+
+    .security-section { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+    .security-card { background: var(--bg-surface-light); padding: 1.25rem; border-radius: var(--radius-md); border-left: 3px solid var(--accent-cyan); border: 1px solid var(--border-color); border-left: 3px solid var(--accent-cyan); }
+    .security-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
+    .security-header h3 { margin: 0; color: var(--text-primary); font-size: 1rem; }
+    .security-description { color: var(--text-secondary); margin-bottom: 0.75rem; line-height: 1.5; font-size: 0.85rem; }
+    .success-text { color: var(--accent-green); font-weight: 600; font-size: 0.85rem; }
+
+    .btn { display: inline-block; padding: 0.6rem 1.2rem; border: none; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; transition: all var(--transition); text-decoration: none; text-align: center; font-size: 0.85rem; font-family: inherit; }
+    .btn-primary { background: var(--accent-cyan); color: var(--bg-primary); }
+    .btn-primary:hover { background: #33ddff; box-shadow: var(--shadow-cyan); }
+    .btn-secondary { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); }
+    .btn-secondary:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    .btn-danger { background: var(--accent-coral-dim); color: var(--accent-coral); border: 1px solid transparent; }
+    .btn-danger:hover { background: var(--accent-coral); color: white; }
+    .btn-small { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
+
+    .empty-state { text-align: center; padding: 2.5rem 1.5rem; background: var(--bg-surface-light); border-radius: var(--radius-md); border: 1px solid var(--border-color); color: var(--text-secondary); }
+    .empty-state h3 { margin-top: 0; color: var(--text-primary); font-size: 1.1rem; }
+    .empty-state p { color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem; }
+
+    body.bg-gaming-blue { background: linear-gradient(135deg, #1a1f3a, #16213e, #0f3460) !important; background-attachment: fixed !important; }
+    body.bg-gaming-purple { background: linear-gradient(135deg, #2d1b4e, #1a0e2e, #16213e) !important; background-attachment: fixed !important; }
+    body.bg-gaming-neon-green { background: linear-gradient(135deg, #1a2e1a, #0a2e0a, #0a4a0a) !important; background-attachment: fixed !important; }
+    body.bg-dark-mode { background: linear-gradient(135deg, #1a1a1a, #2d2d2d, #1f1f1f) !important; background-attachment: fixed !important; }
+    body.bg-light-mode { background: linear-gradient(135deg, #f5f5f5, #ffffff, #f0f0f0) !important; background-attachment: fixed !important; }
+    body.bg-gaming-amber { background: linear-gradient(135deg, #3d2817, #2a1810, #4a2910) !important; background-attachment: fixed !important; }
+    body.bg-cyberpunk { background: linear-gradient(135deg, #0f0f2e, #1a0a3e, #2a0a5e) !important; background-attachment: fixed !important; }
+    body.bg-retro-gaming { background: linear-gradient(135deg, #2c1810, #1a0f0a, #3a2010) !important; background-attachment: fixed !important; }
+
+    @media (max-width: 768px) {
+        .account-header h1 { font-size: 1.5rem; }
+        .tabs-navigation { flex-direction: column; }
+        .tab-btn { border-bottom: none; border-left: 2px solid transparent; min-width: 100%; text-align: left; }
+        .tab-btn.active { border-left-color: var(--accent-cyan); border-bottom: none; }
+        .profile-card { grid-template-columns: 1fr; gap: 1rem; }
+        .info-grid { grid-template-columns: 1fr; }
+        .address-actions { flex-direction: column; }
+        .address-actions .btn { width: 100%; }
+        .addresses-grid { grid-template-columns: 1fr; }
+        .security-section { grid-template-columns: 1fr; }
+        .section-title { flex-direction: column; align-items: flex-start; }
+        .tabs-content { padding: 1.25rem; }
+    }
+</style>
+
+<div class="my-account-container">
+    <div class="account-header">
+        <h1>Mon Compte</h1>
+        <p class="account-welcome">Bienvenue, <strong>{{ user.username }}</strong></p>
+    </div>
+
+    <div class="account-tabs">
+        <div class="tabs-navigation">
+            <button class="tab-btn active" onclick="switchTab('profile')" id="tab-profile">Profil</button>
+            <button class="tab-btn" onclick="switchTab('addresses')" id="tab-addresses">Adresses</button>
+            <button class="tab-btn" onclick="switchTab('theme')" id="tab-theme">Theme</button>
+            <button class="tab-btn" onclick="switchTab('security')" id="tab-security">Securite</button>
+        </div>
+
+        <div class="tabs-content">
+            <!-- PROFILE TAB -->
+            <div class="tab-content active" id="tab-profile-content">
+                <div class="section-title"><h2>Informations Personnelles</h2></div>
+                <div class="profile-card">
+                    <div class="profile-picture-section">
+                        <div class="profile-picture-container">
+                            {% if user.profile_picture and user.profile_picture.url != '/media/profile_pictures/default.png' %}
+                                <img src="{{ user.profile_picture.url }}" alt="Photo de profil" class="profile-picture">
+                            {% else %}
+                                <div class="profile-picture-default">{{ user.get_initials }}</div>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'edit_profile' %}" class="btn-edit-profile">Modifier ma photo</a>
+                    </div>
+                    <div class="profile-info">
+                        <div class="info-grid">
+                            <div class="info-item"><label>Nom d'utilisateur</label><p>{{ user.username }}</p></div>
+                            <div class="info-item">
+                                <label>Email</label>
+                                <div class="email-info">
+                                    <p>{{ user.email }}</p>
+                                    {% if user.email_verified %}<span class="badge badge-verified">Verifie</span>{% else %}<span class="badge badge-unverified">Non verifie</span>{% endif %}
+                                </div>
+                            </div>
+                            <div class="info-item"><label>Prenom</label><p>{{ user.first_name|default:"Non renseigne" }}</p></div>
+                            <div class="info-item"><label>Nom</label><p>{{ user.last_name|default:"Non renseigne" }}</p></div>
+                            <div class="info-item"><label>Telephone</label><p>{{ user.phone_number|default:"Non renseigne" }}</p></div>
+                            <div class="info-item"><label>Date de naissance</label><p>{{ user.birth_date|default:"Non renseignee"|date:"d/m/Y" }}</p></div>
+                        </div>
+                        <div class="profile-actions">
+                            <a href="{% url 'edit_profile' %}" class="btn btn-primary">Modifier mes informations</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADDRESSES TAB -->
+            <div class="tab-content" id="tab-addresses-content">
+                <div class="section-title">
+                    <h2>Mes Adresses de Livraison</h2>
+                    <a href="{% url 'add_address' %}" class="btn btn-primary btn-small">+ Ajouter une adresse</a>
+                </div>
+                {% if addresses %}
+                    <div class="addresses-grid">
+                        {% for address in addresses %}
+                            <div class="address-card {% if address.is_default %}default-address{% endif %}">
+                                {% if address.is_default %}<div class="address-badge">Par defaut</div>{% endif %}
+                                <div class="address-content">
+                                    <h3>{{ address.full_name }}</h3>
+                                    <div class="address-details">
+                                        <p>{{ address.address_line1 }}</p>
+                                        {% if address.address_line2 %}<p>{{ address.address_line2 }}</p>{% endif %}
+                                        <p>{{ address.postal_code }} {{ address.city }}{% if address.commune %}, {{ address.commune }}{% endif %}</p>
+                                        <p>{{ address.country }}</p>
+                                        {% if address.phone_number %}<p>Tel: {{ address.phone_number }}</p>{% endif %}
+                                        {% if address.delivery_notes %}<p class="delivery-notes"><em>{{ address.delivery_notes }}</em></p>{% endif %}
+                                    </div>
+                                </div>
+                                <div class="address-actions">
+                                    <a href="{% url 'edit_address' address.id %}" class="btn btn-small btn-secondary">Modifier</a>
+                                    {% if not address.is_default %}
+                                        <form method="post" action="{% url 'set_default_address' address.id %}" style="display: inline; flex: 1;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-small btn-secondary" style="width: 100%;">Par defaut</button>
+                                        </form>
+                                    {% endif %}
+                                    <a href="{% url 'delete_address' address.id %}" class="btn btn-small btn-danger" onclick="return confirm('Supprimer cette adresse ?');">Supprimer</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <h3>Aucune adresse enregistree</h3>
+                        <p>Vous n'avez pas encore ajoute d'adresse de livraison.</p>
+                        <a href="{% url 'add_address' %}" class="btn btn-primary">Ajouter votre premiere adresse</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- THEME TAB -->
+            <div class="tab-content" id="tab-theme-content">
+                <div class="section-title"><h2>Personnalisation du Theme</h2></div>
+                <div class="theme-section">
+                    <div class="theme-subsection">
+                        <h4>Theme Actuel</h4>
+                        <p class="theme-description">Le design SYR SHOP GAMES avec le theme sombre gaming</p>
+                        <div class="current-theme-badge">Theme Actif</div>
+                        <button class="btn btn-secondary" onclick="resetBackground()">Retour au theme du site</button>
+                    </div>
+                    <div class="theme-subsection">
+                        <h4>Themes Gaming Optionnels</h4>
+                        <p class="theme-description">Personnalisez votre experience avec ces fonds gaming</p>
+                        <div class="backgrounds-grid">
+                            <div class="background-card" onclick="setBackground('gaming-blue')"><div class="background-preview" style="background: linear-gradient(135deg, #1a1f3a, #16213e);"></div><label class="background-radio"><input type="radio" name="background" value="gaming-blue" id="bg-gaming-blue"><span>Gaming Bleu</span></label></div>
+                            <div class="background-card" onclick="setBackground('gaming-purple')"><div class="background-preview" style="background: linear-gradient(135deg, #2d1b4e, #1a0e2e);"></div><label class="background-radio"><input type="radio" name="background" value="gaming-purple" id="bg-gaming-purple"><span>Gaming Violet</span></label></div>
+                            <div class="background-card" onclick="setBackground('gaming-neon-green')"><div class="background-preview" style="background: linear-gradient(135deg, #1a2e1a, #0a2e0a);"></div><label class="background-radio"><input type="radio" name="background" value="gaming-neon-green" id="bg-gaming-neon-green"><span>Neon Vert</span></label></div>
+                            <div class="background-card" onclick="setBackground('dark-mode')"><div class="background-preview" style="background: linear-gradient(135deg, #1a1a1a, #2d2d2d);"></div><label class="background-radio"><input type="radio" name="background" value="dark-mode" id="bg-dark-mode"><span>Dark Mode</span></label></div>
+                            <div class="background-card" onclick="setBackground('light-mode')"><div class="background-preview" style="background: linear-gradient(135deg, #f5f5f5, #ffffff);"></div><label class="background-radio"><input type="radio" name="background" value="light-mode" id="bg-light-mode"><span>Light Mode</span></label></div>
+                            <div class="background-card" onclick="setBackground('gaming-amber')"><div class="background-preview" style="background: linear-gradient(135deg, #3d2817, #2a1810);"></div><label class="background-radio"><input type="radio" name="background" value="gaming-amber" id="bg-gaming-amber"><span>Gaming Ambre</span></label></div>
+                            <div class="background-card" onclick="setBackground('cyberpunk')"><div class="background-preview" style="background: linear-gradient(135deg, #0f0f2e, #1a0a3e);"></div><label class="background-radio"><input type="radio" name="background" value="cyberpunk" id="bg-cyberpunk"><span>Cyberpunk</span></label></div>
+                            <div class="background-card" onclick="setBackground('retro-gaming')"><div class="background-preview" style="background: linear-gradient(135deg, #2c1810, #1a0f0a);"></div><label class="background-radio"><input type="radio" name="background" value="retro-gaming" id="bg-retro-gaming"><span>Retro Gaming</span></label></div>
+                        </div>
+                        <div class="theme-actions"><p class="theme-hint">Les themes sont sauvegardes automatiquement</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECURITY TAB -->
+            <div class="tab-content" id="tab-security-content">
+                <div class="section-title"><h2>Parametres de Securite</h2></div>
+                <div class="security-section">
+                    <div class="security-card">
+                        <div class="security-header">
+                            <h3>Verification Email</h3>
+                            {% if user.email_verified %}<span class="badge badge-verified">Verifie</span>{% else %}<span class="badge badge-unverified">Non verifie</span>{% endif %}
+                        </div>
+                        <p class="security-description">Adresse email : <strong style="color: var(--text-primary);">{{ user.email }}</strong></p>
+                        {% if not user.email_verified %}<a href="{% url 'verify_email' %}" class="btn btn-primary">Verifier mon email</a>{% else %}<p class="success-text">Email verifie et securise</p>{% endif %}
+                    </div>
+                    <div class="security-card">
+                        <div class="security-header"><h3>Mot de passe</h3></div>
+                        <p class="security-description">Changez votre mot de passe regulierement. Derniere connexion : {% if user.last_login %}{{ user.last_login|date:"d/m/Y" }}{% else %}Jamais{% endif %}</p>
+                        <a href="{% url 'change_password' %}" class="btn btn-primary">Changer mon mot de passe</a>
+                    </div>
+                    <div class="security-card">
+                        <div class="security-header"><h3>Sessions Actives</h3></div>
+                        <p class="security-description">Vous etes actuellement connecte.</p>
+                        <a href="{% url 'logout' %}" class="btn btn-danger">Se deconnecter</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(function(t) { t.classList.remove('active'); });
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        var content = document.getElementById('tab-' + tabName + '-content');
+        if (content) content.classList.add('active');
+        var btn = document.getElementById('tab-' + tabName);
+        if (btn) btn.classList.add('active');
+        localStorage.setItem('myAccountActiveTab', tabName);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var saved = localStorage.getItem('myAccountActiveTab') || 'profile';
+        switchTab(saved);
+        loadSavedBackground();
+    });
+
+    function setBackground(name) {
+        var classes = ['bg-gaming-blue','bg-gaming-purple','bg-gaming-neon-green','bg-dark-mode','bg-light-mode','bg-gaming-amber','bg-cyberpunk','bg-retro-gaming'];
+        classes.forEach(function(c) { document.body.classList.remove(c); });
+        if (name !== 'default') document.body.classList.add('bg-' + name);
+        var radio = document.getElementById('bg-' + name);
+        if (radio) radio.checked = true;
+        localStorage.setItem('selectedBackground', name);
+        showNotification('Theme applique');
+    }
+
+    function resetBackground() { setBackground('default'); }
+
+    function loadSavedBackground() {
+        var saved = localStorage.getItem('selectedBackground') || 'default';
+        if (saved !== 'default') setBackground(saved);
+    }
+
+    function showNotification(message) {
+        var n = document.createElement('div');
+        n.textContent = message;
+        n.style.cssText = 'position:fixed;top:20px;right:20px;background:var(--accent-cyan);color:var(--bg-primary);padding:0.75rem 1.25rem;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);z-index:10000;font-weight:700;font-size:0.85rem;animation:fadeIn 0.3s ease;';
+        document.body.appendChild(n);
+        setTimeout(function() { n.style.opacity = '0'; n.style.transition = 'opacity 0.3s ease'; setTimeout(function() { n.remove(); }, 300); }, 2000);
+    }
+</script>
+{% endblock %}

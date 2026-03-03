@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load recent_tags %}
+
+{% block content %}
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Consoles & Jeux Video</h1>
+        <p>Decouvrez notre selection de produits gaming</p>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filter-buttons">
+        <a href="{% url 'index' %}" class="filter-btn {% if current_category == 'all' %}active{% endif %}">
+            Tous les produits
+        </a>
+        <a href="{% url 'index' %}?category=console" class="filter-btn {% if current_category == 'console' %}active{% endif %}">
+            Consoles
+        </a>
+        <a href="{% url 'index' %}?category=jeu" class="filter-btn {% if current_category == 'jeu' %}active{% endif %}">
+            Jeux
+        </a>
+    </div>
+
+    <!-- Platform Filters -->
+    {% if current_category == 'jeu' %}
+        <div class="platform-filters">
+            <div class="platform-filters-container">
+                <span class="platform-label">Filtrer par plateforme</span>
+                <div class="platform-buttons">
+                    <a href="{% url 'index' %}?category=jeu&platform=all" class="platform-btn {% if current_platform == 'all' %}active{% endif %}">
+                        Toutes
+                    </a>
+                    <a href="{% url 'index' %}?category=jeu&platform=ps5" class="platform-btn {% if current_platform == 'ps5' %}active{% endif %}">
+                        PS5
+                    </a>
+                    <a href="{% url 'index' %}?category=jeu&platform=ps4" class="platform-btn {% if current_platform == 'ps4' %}active{% endif %}">
+                        PS4
+                    </a>
+                    <a href="{% url 'index' %}?category=jeu&platform=xbox_series" class="platform-btn {% if current_platform == 'xbox_series' %}active{% endif %}">
+                        Xbox Series
+                    </a>
+                    <a href="{% url 'index' %}?category=jeu&platform=xbox_one" class="platform-btn {% if current_platform == 'xbox_one' %}active{% endif %}">
+                        Xbox One
+                    </a>
+                    <a href="{% url 'index' %}?category=jeu&platform=switch" class="platform-btn {% if current_platform == 'switch' %}active{% endif %}">
+                        Switch
+                    </a>
+                    <a href="{% url 'index' %}?category=jeu&platform=pc" class="platform-btn {% if current_platform == 'pc' %}active{% endif %}">
+                        PC
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Products Grid -->
+    {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    <a href="{{ product.get_absolute_url }}" class="product-image-link">
+                        <div class="product-image-container">
+                            <img src="{{ product.picture.url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                            <span class="product-badge">
+                                {% if product.category == 'console' %}
+                                    Console
+                                {% else %}
+                                    {{ product.get_platform_display|default:"Jeu" }}
+                                {% endif %}
+                            </span>
+
+                            {% if user.is_authenticated and product.is_favorited_by %}
+                                <span class="favorite-badge"></span>
+                            {% endif %}
+                        </div>
+                    </a>
+
+                    <div class="product-info">
+                        <h2 class="product-name">{{ product.name }}</h2>
+                        <div class="product-price">
+                            {{ product.price|floatformat:0 }} <span class="price-currency">FCFA</span>
+                        </div>
+
+                        <p style="color: {% if product.stock > 0 %}var(--accent-green){% else %}var(--accent-coral){% endif %}; font-weight: 600; margin: 0 0 0.75rem 0; font-size: 0.8rem;">
+                            {% if product.stock > 0 %}
+                                {{ product.stock }} en stock
+                            {% else %}
+                                Rupture de stock
+                            {% endif %}
+                        </p>
+
+                        <div class="product-actions">
+                            {% if user.is_authenticated %}
+                                {% if product.stock > 0 %}
+                                    <a href="{% url 'add_to_cart' product.slug %}" class="product-link" style="flex: 1;">
+                                        Ajouter au panier
+                                    </a>
+                                {% else %}
+                                    <button class="product-link" disabled style="flex: 1; opacity: 0.3; cursor: not-allowed; background: var(--bg-surface-light); color: var(--text-muted); border: 1px solid var(--border-color);">
+                                        Indisponible
+                                    </button>
+                                {% endif %}
+
+                                <button
+                                    type="button"
+                                    class="favorite-btn {% if user.is_authenticated and product.is_favorited_by %}favorite-active{% endif %}"
+                                    data-favorite-slug="{{ product.slug }}"
+                                    aria-label="Ajouter aux favoris">
+                                    {% if user.is_authenticated and product.is_favorited_by %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#ff3d5a" stroke="#ff3d5a" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    {% else %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    {% endif %}
+                                </button>
+                            {% else %}
+                                <a href="{% url 'login' %}" class="product-link" style="flex: 1;">
+                                    Se connecter
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>Aucun produit trouve</h2>
+            <p>Aucun produit ne correspond a ce filtre pour le moment.</p>
+            <a href="{% url 'index' %}" class="product-link" style="display: inline-block; margin-top: 1rem; padding: 0.7rem 1.5rem;">
+                Voir tous les produits
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Recently Viewed Section -->
+    {% if user.is_authenticated or request.session.session_key %}
+        {% get_recent_products as recent_products %}
+        {% if recent_products %}
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <h2 style="color: var(--text-primary); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em;">
+                        Recemment consultes
+                    </h2>
+                    <a href="{% url 'recent_products' %}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border-radius: var(--radius-full); border: 1px solid var(--border-color); transition: all 0.25s ease;">
+                        <span>Voir tout</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="products-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                    {% for product in recent_products|slice:":6" %}
+                        <div class="product-card" style="position: relative;">
+                            <!-- Recent Badge -->
+                            <div style="position: absolute; top: 10px; left: 10px; background: rgba(0, 212, 255, 0.85); backdrop-filter: blur(6px); color: var(--bg-primary); padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-size: 0.65rem; font-weight: 700; z-index: 5; letter-spacing: 0.04em; text-transform: uppercase;">
+                                Recent
+                            </div>
+
+                            <a href="{{ product.get_absolute_url }}" class="product-image-link">
+                                <div class="product-image-container" style="height: 160px;">
+                                    <img src="{{ product.picture.url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                                    <span class="product-badge">
+                                        {% if product.category == 'console' %}
+                                            Console
+                                        {% else %}
+                                            Jeu
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </a>
+
+                            <div class="product-info" style="padding: 0.8rem;">
+                                <h3 class="product-name" style="font-size: 0.85rem; height: auto; -webkit-line-clamp: 2; margin-bottom: 0.4rem;">
+                                    {{ product.name|truncatechars:40 }}
+                                </h3>
+
+                                <div class="product-price" style="font-size: 1rem; margin-bottom: 0.5rem;">
+                                    {{ product.price|floatformat:0 }} <span class="price-currency">FCFA</span>
+                                </div>
+
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+                                    {% if product.stock > 0 %}
+                                        <span style="color: var(--accent-green);">En stock</span>
+                                    {% else %}
+                                        <span style="color: var(--accent-coral);">Rupture</span>
+                                    {% endif %}
+                                </div>
+
+                                <div style="display: flex; gap: 0.4rem;">
+                                    <a href="{{ product.get_absolute_url }}" class="product-link" style="flex: 1; padding: 0.5rem; font-size: 0.8rem;">
+                                        Voir
+                                    </a>
+                                    {% if user.is_authenticated and product.stock > 0 %}
+                                        <a href="{% url 'add_to_cart' product.slug %}" class="product-link" style="flex: 0 0 auto; padding: 0.5rem 0.7rem; font-size: 0.8rem; background: var(--bg-surface-light); color: var(--text-primary); border: 1px solid var(--border-color);">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

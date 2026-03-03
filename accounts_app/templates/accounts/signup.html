@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Inscription</h1>
+    <p>Creez votre compte et rejoignez la communaute gaming</p>
+</div>
+
+<div style="max-width: 480px; margin: 0 auto 3rem; padding: 0 1rem;">
+    <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-color);">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <h2 style="color: var(--text-primary); font-size: 1.4rem; margin: 0 0 0.5rem; font-weight: 800;">Rejoignez-nous</h2>
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </div>
+
+        {% if error %}
+            <div style="padding: 0.8rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; background: var(--accent-coral-dim); border-left: 3px solid var(--accent-coral);">
+                <span style="color: var(--accent-coral); font-size: 0.85rem; font-weight: 600;">{{ error }}</span>
+            </div>
+        {% endif %}
+
+        {% if success %}
+            <div style="padding: 0.8rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; background: var(--accent-green-dim); border-left: 3px solid var(--accent-green);">
+                <span style="color: var(--accent-green); font-size: 0.85rem; font-weight: 600;">{{ success }}</span>
+            </div>
+        {% endif %}
+
+        <form method="post" id="signup-form">
+            {% csrf_token %}
+
+            <div style="margin-bottom: 1.25rem;">
+                <label for="username" style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Nom d'utilisateur
+                </label>
+                <input id="username" type="text" name="username" placeholder="Choisissez votre pseudo" value="{{ request.POST.username }}" required autofocus
+                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); background: var(--bg-surface-light); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; transition: all var(--transition); box-sizing: border-box;"
+                       onfocus="this.style.borderColor='var(--accent-cyan)'; this.style.boxShadow='0 0 0 3px var(--accent-cyan-dim)'"
+                       onblur="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none'">
+                <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.3rem;">Visible par la communaute</p>
+            </div>
+
+            <div style="margin-bottom: 1.25rem;">
+                <label for="email" style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Adresse email
+                </label>
+                <input id="email" type="email" name="email" placeholder="votre.email@exemple.com" value="{{ request.POST.email }}" required
+                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); background: var(--bg-surface-light); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; transition: all var(--transition); box-sizing: border-box;"
+                       onfocus="this.style.borderColor='var(--accent-cyan)'; this.style.boxShadow='0 0 0 3px var(--accent-cyan-dim)'"
+                       onblur="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none'">
+            </div>
+
+            <div style="margin-bottom: 1.25rem;">
+                <label for="password" style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Mot de passe
+                </label>
+                <div style="position: relative;">
+                    <input id="password" type="password" name="password" placeholder="Minimum 8 caracteres" required
+                           style="width: 100%; padding: 0.75rem 2.5rem 0.75rem 1rem; border: 1px solid var(--border-color); background: var(--bg-surface-light); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; transition: all var(--transition); box-sizing: border-box;"
+                           onfocus="this.style.borderColor='var(--accent-cyan)'; this.style.boxShadow='0 0 0 3px var(--accent-cyan-dim)'"
+                           onblur="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none'"
+                           oninput="updateStrength()">
+                    <button type="button" onclick="togglePassword('password')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Afficher le mot de passe">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+                <div style="margin-top: 0.5rem;">
+                    <div style="height: 4px; background: var(--bg-surface-light); border-radius: 2px; overflow: hidden;">
+                        <div id="strength-bar" style="height: 100%; width: 0%; background: var(--accent-coral); border-radius: 2px; transition: all 0.3s ease;"></div>
+                    </div>
+                    <span id="strength-text" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem; display: block;">Force du mot de passe</span>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.25rem;">
+                <label for="password2" style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Confirmer le mot de passe
+                </label>
+                <div style="position: relative;">
+                    <input id="password2" type="password" name="password2" placeholder="Retapez votre mot de passe" required
+                           style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); background: var(--bg-surface-light); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; transition: all var(--transition); box-sizing: border-box;"
+                           onfocus="this.style.borderColor='var(--accent-cyan)'; this.style.boxShadow='0 0 0 3px var(--accent-cyan-dim)'"
+                           onblur="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none'"
+                           oninput="checkMatch()">
+                    <button type="button" onclick="togglePassword('password2')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Afficher le mot de passe">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+                <span id="password-match" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem; display: block;"></span>
+            </div>
+
+            <div style="margin: 1.25rem 0;">
+                <div style="display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.75rem;">
+                    <input type="checkbox" id="newsletter" name="newsletter" checked style="width: 16px; height: 16px; accent-color: var(--accent-cyan); margin-top: 2px; flex-shrink: 0;">
+                    <label for="newsletter" style="color: var(--text-secondary); font-size: 0.82rem; line-height: 1.4; cursor: pointer;">
+                        Recevoir les offres exclusives et les nouveautes
+                    </label>
+                </div>
+                <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
+                    <input type="checkbox" id="terms" name="terms" required style="width: 16px; height: 16px; accent-color: var(--accent-cyan); margin-top: 2px; flex-shrink: 0;">
+                    <label for="terms" style="color: var(--text-secondary); font-size: 0.82rem; line-height: 1.4; cursor: pointer;">
+                        J'accepte les <a href="#" style="color: var(--accent-cyan); text-decoration: underline;">conditions generales</a> et la <a href="#" style="color: var(--accent-cyan); text-decoration: underline;">politique de confidentialite</a>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" style="width: 100%; padding: 0.85rem; background: var(--accent-cyan); color: var(--bg-primary); border: none; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 700; cursor: pointer; transition: all var(--transition); letter-spacing: 0.02em;"
+                    onmouseover="this.style.background='#33ddff'; this.style.boxShadow='var(--shadow-cyan)'"
+                    onmouseout="this.style.background='var(--accent-cyan)'; this.style.boxShadow='none'">
+                Creer mon compte
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+            <p style="color: var(--text-secondary); margin-bottom: 0.6rem; font-size: 0.85rem;">Deja un compte ?</p>
+            <a href="{% url 'login' %}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                Se connecter
+            </a>
+        </div>
+
+        <!-- Benefits -->
+        <div style="margin-top: 1.5rem; padding: 1.25rem; background: var(--accent-green-dim); border-radius: var(--radius-md); border-left: 3px solid var(--accent-green);">
+            <h3 style="color: var(--accent-green); margin-bottom: 0.75rem; font-size: 0.95rem; font-weight: 700;">Avantages du compte</h3>
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.8rem;">
+                    <span style="color: var(--accent-green); font-weight: 700;">+</span> Points fidelite sur chaque achat
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.8rem;">
+                    <span style="color: var(--accent-green); font-weight: 700;">+</span> Acces aux ventes privees
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.8rem;">
+                    <span style="color: var(--accent-green); font-weight: 700;">+</span> Suivi de commande en temps reel
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(id) {
+    var el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function updateStrength() {
+    var pw = document.getElementById('password').value;
+    var s = 0;
+    if (pw.length >= 8) s++;
+    if (/[A-Z]/.test(pw)) s++;
+    if (/[0-9]/.test(pw)) s++;
+    if (/[^A-Za-z0-9]/.test(pw)) s++;
+    var colors = ['var(--accent-coral)', 'var(--accent-amber)', 'var(--accent-amber)', 'var(--accent-green)'];
+    var texts = ['Faible', 'Moyen', 'Fort', 'Tres fort'];
+    var widths = ['25%', '50%', '75%', '100%'];
+    var bar = document.getElementById('strength-bar');
+    var text = document.getElementById('strength-text');
+    bar.style.width = widths[s];
+    bar.style.background = colors[s];
+    text.textContent = texts[s];
+    text.style.color = colors[s];
+    checkMatch();
+}
+
+function checkMatch() {
+    var p1 = document.getElementById('password').value;
+    var p2 = document.getElementById('password2').value;
+    var el = document.getElementById('password-match');
+    if (!p2) { el.textContent = ''; return; }
+    if (p1 === p2) { el.textContent = 'Les mots de passe correspondent'; el.style.color = 'var(--accent-green)'; }
+    else { el.textContent = 'Les mots de passe ne correspondent pas'; el.style.color = 'var(--accent-coral)'; }
+}
+
+document.getElementById('signup-form').addEventListener('submit', function(e) {
+    var p = document.getElementById('password').value;
+    var p2 = document.getElementById('password2').value;
+    if (p.length < 8) { e.preventDefault(); alert('Le mot de passe doit contenir au moins 8 caracteres'); return; }
+    if (p !== p2) { e.preventDefault(); alert('Les mots de passe ne correspondent pas'); return; }
+    if (!document.getElementById('terms').checked) { e.preventDefault(); alert('Veuillez accepter les conditions'); return; }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Modifier l'adresse</h1>
+        <p>Modifiez les informations de votre adresse</p>
+    </div>
+
+    <div style="max-width: 520px; margin: 0 auto 3rem; padding: 0 1rem;">
+        <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-color);">
+            <form method="post">
+                {% csrf_token %}
+
+                {% for field in form %}
+                <div style="margin-bottom: 1.1rem;">
+                    <label for="{{ field.id_for_label }}" style="display: block; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.4rem; font-size: 0.82rem;">
+                        {{ field.label }}{% if field.field.required %} *{% endif %}
+                    </label>
+                    {% if field.field.widget.input_type == 'checkbox' %}
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            {{ field }}
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">{{ field.label }}</span>
+                        </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                    {% if field.errors %}
+                        <span style="color: var(--accent-coral); font-size: 0.78rem; margin-top: 0.2rem; display: block;">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                    <button type="submit" style="flex: 1; padding: 0.85rem; background: var(--accent-cyan); color: var(--bg-primary); border: none; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all var(--transition); font-family: inherit;"
+                            onmouseover="this.style.background='#33ddff'" onmouseout="this.style.background='var(--accent-cyan)'">
+                        Enregistrer les modifications
+                    </button>
+                    <a href="{% url 'my_account' %}" style="flex: 0.6; padding: 0.85rem; background: var(--bg-surface-light); color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 600; text-align: center; border: 1px solid var(--border-color); transition: all var(--transition);"
+                       onmouseover="this.style.borderColor='var(--accent-cyan)'; this.style.color='var(--accent-cyan)'"
+                       onmouseout="this.style.borderColor='var(--border-color)'; this.style.color='var(--text-secondary)'">
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea, select {
+            width: 100%; padding: 0.7rem 1rem; border: 1px solid var(--border-color); background: var(--bg-surface-light); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; transition: all var(--transition); box-sizing: border-box; font-family: inherit;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 0 3px var(--accent-cyan-dim); }
+        textarea { min-height: 80px; resize: vertical; }
+        input[type="checkbox"] { accent-color: var(--accent-cyan); width: 16px; height: 16px; }
+    </style>
+{% endblock %}

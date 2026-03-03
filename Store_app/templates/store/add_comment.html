@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/comments.css' %}">
+
+<div class="add-comment-container">
+    <div class="add-comment-card">
+
+        <!-- En-tête -->
+        <div class="add-comment-header">
+            <h1 class="add-comment-title">
+                {% if is_edit %}✏️ Modifier votre avis{% else %}⭐ Donner votre avis{% endif %}
+            </h1>
+            <p class="add-comment-subtitle">{{ product.name }}</p>
+        </div>
+
+        <!-- Vérification de livraison -->
+        {% if has_delivered %}
+        <div class="comment-alert verified">
+            <p>✅ <strong>Commande vérifiée</strong> - Votre commande #{{ command.id }} a bien été livrée le {{ command.updated_at|date:"d/m/Y" }}</p>
+            {% if command %}
+            <div class="command-info">
+                <p style="margin: 0.3rem 0; font-size: 0.9rem;">
+                    <strong>Livré à :</strong> {{ command.delivery_info.city|default:"-" }} •
+                    <strong>Date de commande :</strong> {{ command.created_at|date:"d/m/Y" }}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="comment-alert error">
+            <p>❌ <strong>Impossible de noter ce produit</strong></p>
+            <p style="margin-top: 0.5rem;">Vous ne pouvez noter que les produits que vous avez <strong>effectivement reçus</strong>.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                Vérifiez le statut de vos commandes dans <a href="{% url 'my_commands' %}">mes commandes</a>.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Formulaire (seulement si livré) -->
+        {% if has_delivered %}
+        <form method="POST" class="comment-form">
+            {% csrf_token %}
+
+            <!-- Note -->
+            <div class="comment-form-group">
+                <label>{{ form.rating.label }}</label>
+                <div class="rating-options">
+                    {% for value, label in form.rating.field.choices %}
+                        <label class="rating-option">
+                            <input type="radio" name="rating" value="{{ value }}"
+                                   {% if form.rating.value == value|stringformat:"s" %}checked{% endif %}
+                                   required>
+                            <span>{{ label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% if form.rating.errors %}
+                    <div class="form-error">
+                        {{ form.rating.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Titre -->
+            <div class="comment-form-group">
+                <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                <input type="text" name="title" id="{{ form.title.id_for_label }}"
+                       class="comment-form-control" value="{{ form.title.value|default:'' }}"
+                       placeholder="{{ form.title.field.widget.attrs.placeholder|default:'Titre de votre avis' }}">
+                {% if form.title.errors %}
+                    <div class="form-error">
+                        {{ form.title.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Contenu -->
+            <div class="comment-form-group">
+                <label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>
+                <textarea name="content" id="{{ form.content.id_for_label }}"
+                          class="comment-form-control" rows="5"
+                          placeholder="{{ form.content.field.widget.attrs.placeholder|default:'Détaillez votre expérience avec ce produit...' }}">{{ form.content.value|default:'' }}</textarea>
+                {% if form.content.errors %}
+                    <div class="form-error">
+                        {{ form.content.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Informations de la commande -->
+            <div class="comment-alert info">
+                <p>
+                    <strong>📦 Votre avis est lié à la commande #{{ command.id }}</strong><br>
+                    Cette association garantit l'authenticité de votre expérience.
+                </p>
+            </div>
+
+            <!-- Boutons -->
+            <div class="comment-actions-buttons">
+                <button type="submit" class="btn-submit-comment">
+                    ✅ {% if is_edit %}Modifier mon avis{% else %}Publier mon avis{% endif %}
+                </button>
+                <a href="{% url 'product' product.slug %}" class="btn-cancel-comment">
+                    ← Retour au produit
+                </a>
+            </div>
+        </form>
+
+        <!-- Section pour modification existante -->
+        {% if existing_comment %}
+        <div class="comment-alert info" style="margin-top: 2rem;">
+            <p>📝 <strong>Vous avez déjà commenté ce produit</strong></p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                Vous modifiez votre avis précédent. Les utilisateurs verront votre note mise à jour.
+            </p>
+            <div class="old-comment-preview">
+                <p style="margin: 0; color: #856404; font-size: 0.85rem;">
+                    <strong>Votre ancienne note :</strong> {{ existing_comment.rating }} ⭐<br>
+                    <strong>Date :</strong> {{ existing_comment.created_at|date:"d/m/Y" }}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Actions si pas livré -->
+        <div class="no-delivery-actions">
+            <a href="{% url 'my_commands' %}" class="product-link">
+                📋 Voir mes commandes
+            </a>
+            <a href="{% url 'product' product.slug %}" class="product-link">
+                ← Retour au produit
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

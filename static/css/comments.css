@@ -1,0 +1,385 @@
+/* comments.css - Styles pour les pages de commentaires */
+
+/* Conteneur principal */
+.add-comment-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    animation: fadeInUp 0.5s ease;
+}
+
+/* Carte de commentaire */
+.add-comment-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    padding: 2.5rem;
+    border: 1px solid #eaeaea;
+}
+
+/* En-tête */
+.add-comment-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.add-comment-title {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.add-comment-subtitle {
+    color: #666;
+    font-size: 1.1rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Alertes */
+.comment-alert {
+    padding: 1.2rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    border-left: 4px solid;
+}
+
+.comment-alert.verified {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.comment-alert.error {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.comment-alert.info {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border-left-color: #ffc107;
+    color: #856404;
+}
+
+.comment-alert p {
+    margin: 0;
+}
+
+/* Groupes de formulaire */
+.comment-form-group {
+    margin-bottom: 1.5rem;
+}
+
+.comment-form-group label {
+    display: block;
+    margin-bottom: 0.7rem;
+    color: #333;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+/* Options de notation */
+.rating-options {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.rating-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.2rem;
+    background: #f8f9fa;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    color: #555;
+}
+
+.rating-option:hover {
+    background: #667eea;
+    border-color: #667eea;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.rating-option input[type="radio"] {
+    display: none;
+}
+
+.rating-option input[type="radio"]:checked + span {
+    font-weight: bold;
+}
+
+.rating-option input[type="radio"]:checked ~ span {
+    color: inherit;
+}
+
+.rating-option input[type="radio"]:checked ~ * {
+    color: inherit;
+}
+
+.rating-option input[type="radio"]:checked {
+    background: #667eea;
+}
+
+.rating-option:has(input[type="radio"]:checked) {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: #667eea;
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+/* Champs de formulaire */
+.comment-form-control {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #fafafa;
+}
+
+.comment-form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.comment-form-control::placeholder {
+    color: #aaa;
+}
+
+/* Textarea */
+textarea.comment-form-control {
+    resize: vertical;
+    min-height: 120px;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+/* Erreurs de formulaire */
+.form-error {
+    color: #dc3545;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.8rem;
+    background: #f8d7da;
+    border-radius: 6px;
+    border-left: 3px solid #dc3545;
+}
+
+/* Boutons d'actions */
+.comment-actions-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.btn-submit-comment {
+    flex: 1;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 200px;
+}
+
+.btn-submit-comment:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.btn-cancel-comment {
+    flex: 1;
+    padding: 1rem 2rem;
+    background: #f8f9fa;
+    color: #666;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 200px;
+}
+
+.btn-cancel-comment:hover {
+    background: #e9ecef;
+    border-color: #ccc;
+    transform: translateY(-2px);
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .add-comment-container {
+        padding: 0 1rem;
+        margin: 1rem auto;
+    }
+
+    .add-comment-card {
+        padding: 1.5rem;
+    }
+
+    .add-comment-title {
+        font-size: 1.5rem;
+    }
+
+    .add-comment-subtitle {
+        font-size: 1rem;
+    }
+
+    .rating-options {
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .rating-option {
+        justify-content: center;
+        padding: 0.8rem;
+    }
+
+    .comment-actions-buttons {
+        flex-direction: column;
+    }
+
+    .btn-submit-comment,
+    .btn-cancel-comment {
+        min-width: 100%;
+        padding: 0.9rem 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .add-comment-card {
+        padding: 1.2rem;
+    }
+
+    .add-comment-title {
+        font-size: 1.3rem;
+    }
+
+    .comment-alert {
+        padding: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .comment-form-control {
+        padding: 0.8rem;
+    }
+}
+
+/* Style pour les liens dans les alertes */
+.comment-alert a {
+    color: inherit;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.comment-alert a:hover {
+    text-decoration: none;
+}
+
+/* Style pour la section d'information de commande */
+.comment-alert .command-info {
+    background: rgba(255, 255, 255, 0.3);
+    padding: 0.8rem;
+    border-radius: 6px;
+    margin-top: 0.5rem;
+    border-left: 3px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Style pour l'ancien commentaire */
+.old-comment-preview {
+    background: #fff3cd;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+    border-left: 4px solid #ffc107;
+}
+
+.old-comment-preview strong {
+    color: #856404;
+}
+
+/* Style pour les actions si pas livré */
+.no-delivery-actions {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.no-delivery-actions .product-link {
+    display: inline-block;
+    margin: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.no-delivery-actions .product-link:first-child {
+    background: #667eea;
+    color: white;
+}
+
+.no-delivery-actions .product-link:first-child:hover {
+    background: #764ba2;
+    transform: translateY(-2px);
+}
+
+.no-delivery-actions .product-link:last-child {
+    background: #f5f5f5;
+    color: #666;
+    border: 2px solid #e0e0e0;
+}
+
+.no-delivery-actions .product-link:last-child:hover {
+    background: #e9ecef;
+    transform: translateY(-2px);
+}

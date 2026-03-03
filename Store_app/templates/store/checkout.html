@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Finaliser votre commande</h1>
+        <p>Completez vos informations pour recevoir vos produits</p>
+
+        <!-- Progress Steps -->
+        <div style="display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 1.5rem;">
+            <div style="text-align: center;">
+                <div style="width: 36px; height: 36px; background: var(--accent-cyan); color: var(--bg-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 0.4rem; font-size: 0.85rem;">1</div>
+                <span style="color: var(--accent-cyan); font-weight: 600; font-size: 0.8rem;">Panier</span>
+            </div>
+            <div style="width: 40px; height: 2px; background: var(--accent-cyan);"></div>
+            <div style="text-align: center;">
+                <div style="width: 36px; height: 36px; background: var(--accent-cyan); color: var(--bg-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 0.4rem; font-size: 0.85rem;">2</div>
+                <span style="color: var(--accent-cyan); font-weight: 600; font-size: 0.8rem;">Informations</span>
+            </div>
+            <div style="width: 40px; height: 2px; background: var(--border-color);"></div>
+            <div style="text-align: center;">
+                <div style="width: 36px; height: 36px; background: var(--bg-surface-light); color: var(--text-muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 0.4rem; font-size: 0.85rem; border: 1px solid var(--border-color);">3</div>
+                <span style="color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Validation</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;" class="checkout-layout">
+
+            <!-- Left Side: Delivery Form -->
+            <div>
+                <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-color);">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        <div>
+                            <h2 style="color: var(--text-primary); font-size: 1.3rem; margin: 0; font-weight: 800;">Informations de livraison</h2>
+                            <p style="color: var(--text-secondary); margin: 0.2rem 0 0 0; font-size: 0.85rem;">Selectionnez ou ajoutez une adresse</p>
+                        </div>
+                    </div>
+
+                    {% if addresses and addresses|length > 0 %}
+                    <div style="margin-bottom: 2rem;">
+                        <h3 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            Vos adresses enregistrees
+                            <span style="background: var(--accent-cyan); color: var(--bg-primary); padding: 0.15rem 0.55rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; margin-left: auto;">
+                                {{ addresses|length }}
+                            </span>
+                        </h3>
+
+                        <form method="post" id="selectAddressForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="selected_address_id" id="selectedAddressId" value="{% if default_address %}{{ default_address.id }}{% endif %}">
+
+                            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                                {% for address in addresses %}
+                                    <div class="address-option"
+                                         style="background: {% if address.is_default %}var(--accent-cyan-dim){% else %}var(--bg-surface-light){% endif %};
+                                                border: 2px solid {% if address.is_default %}var(--accent-cyan){% else %}var(--border-color){% endif %};
+                                                border-radius: var(--radius-md); padding: 1.25rem; cursor: pointer; transition: all var(--transition); position: relative;"
+                                         onclick="selectAddress('{{ address.id }}', this)"
+                                         id="address-{{ address.id }}">
+
+                                        {% if address.is_default %}
+                                        <div style="position: absolute; top: -8px; right: 12px; background: var(--accent-cyan); color: var(--bg-primary); padding: 0.25rem 0.75rem; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 700;">
+                                            Par defaut
+                                        </div>
+                                        {% endif %}
+
+                                        <div class="selection-indicator" style="position: absolute; top: 12px; left: 12px; width: 18px; height: 18px; border: 2px solid var(--text-muted); border-radius: 50%; transition: all 0.2s ease;">
+                                            <div class="inner-dot" style="width: 10px; height: 10px; background: var(--accent-cyan); border-radius: 50%; margin: 2px; opacity: 0; transition: opacity 0.2s ease;"></div>
+                                        </div>
+
+                                        <div style="margin-left: 28px;">
+                                            <h4 style="color: var(--text-primary); margin: 0 0 0.75rem 0; font-size: 1rem; font-weight: 700;">
+                                                {{ address.full_name }}
+                                            </h4>
+                                            <div style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6;">
+                                                <p style="margin: 0.2rem 0;">{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}</p>
+                                                <p style="margin: 0.2rem 0;">{{ address.city }}{% if address.commune %} ({{ address.commune }}){% endif %}</p>
+                                                {% if address.phone_number %}<p style="margin: 0.2rem 0;">Tel: {{ address.phone_number }}</p>{% endif %}
+                                                {% if address.email %}<p style="margin: 0.2rem 0;">{{ address.email }}</p>{% endif %}
+                                            </div>
+                                            {% if address.delivery_notes %}
+                                            <div style="margin-top: 0.6rem; padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.03); border-left: 2px solid var(--accent-cyan); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                                                <p style="margin: 0; color: var(--text-muted); font-size: 0.8rem;">Notes: {{ address.delivery_notes }}</p>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+
+                                        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem; margin-left: 28px;">
+                                            <a href="{% url 'edit_address' address.id %}"
+                                               style="flex: 1; text-align: center; padding: 0.45rem; background: var(--bg-surface); color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; transition: all var(--transition); border: 1px solid var(--border-color);"
+                                               onmouseover="this.style.borderColor='var(--accent-cyan)'; this.style.color='var(--accent-cyan)'"
+                                               onmouseout="this.style.borderColor='var(--border-color)'; this.style.color='var(--text-secondary)'"
+                                               onclick="event.stopPropagation()">
+                                                Modifier
+                                            </a>
+                                            {% if not address.is_default %}
+                                            <form method="post" action="{% url 'set_default_address' address.id %}" style="flex: 1; margin: 0;" onclick="event.stopPropagation()">
+                                                {% csrf_token %}
+                                                <button type="submit"
+                                                        style="width: 100%; padding: 0.45rem; background: var(--accent-cyan); color: var(--bg-primary); border: none; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all var(--transition);"
+                                                        onmouseover="this.style.background='#33ddff'"
+                                                        onmouseout="this.style.background='var(--accent-cyan)'">
+                                                    Par defaut
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                                <a href="{% url 'add_address' %}?next={% url 'checkout' %}"
+                                   class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                                    + Ajouter une adresse
+                                </a>
+                                <p style="color: var(--text-muted); font-size: 0.78rem; margin-top: 0.6rem;">
+                                    Maximum 3 adresses
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 2.5rem 1.5rem; background: var(--bg-surface-light); border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 1rem; display: block; opacity: 0.5;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <h3 style="color: var(--text-secondary); margin-bottom: 0.75rem; font-size: 1.1rem;">Aucune adresse enregistree</h3>
+                        <p style="color: var(--text-muted); max-width: 400px; margin: 0 auto 1.5rem; line-height: 1.5; font-size: 0.9rem;">
+                            Ajoutez une adresse de livraison pour finaliser votre commande.
+                        </p>
+                        <a href="{% url 'add_address' %}?next={% url 'checkout' %}" class="btn btn-primary">
+                            Ajouter ma premiere adresse
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if addresses and addresses|length > 0 %}
+                    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                            <div>
+                                <h3 style="color: var(--text-primary); margin: 0 0 0.3rem 0; font-size: 1.1rem; font-weight: 700;">Valider la commande</h3>
+                                <p style="color: var(--text-secondary); margin: 0; font-size: 0.85rem;" id="selectedAddressText">
+                                    {% if default_address %}
+                                        Adresse : {{ default_address.full_name }}
+                                    {% else %}
+                                        Selectionnez une adresse ci-dessus
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: var(--accent-cyan); font-weight: 800; font-size: 1.5rem;">{{ total_with_shipping|floatformat:0 }}</div>
+                                <div style="color: var(--text-muted); font-size: 0.78rem; font-weight: 600;">FCFA TTC</div>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                form="selectAddressForm"
+                                class="enhanced-submit-btn"
+                                {% if not default_address %}disabled{% endif %}
+                                style="{% if not default_address %}opacity: 0.5; cursor: not-allowed;{% endif %}">
+                            <span>
+                                {% if default_address %}
+                                    Valider la commande
+                                {% else %}
+                                    Selectionnez une adresse
+                                {% endif %}
+                            </span>
+                            <span style="font-size: 0.85rem; opacity: 0.8;">({{ orders|length }} article{{ orders|length|pluralize:"s" }})</span>
+                        </button>
+
+                        <p style="color: var(--text-muted); font-size: 0.78rem; margin-top: 0.75rem; text-align: center;">
+                            En validant, vous acceptez nos
+                            <a href="#" style="color: var(--accent-cyan); text-decoration: underline;">conditions generales de vente</a>
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Security Info -->
+                <div style="background: var(--accent-green-dim); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-top: 1rem; border-left: 3px solid var(--accent-green);">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <div>
+                            <h4 style="color: var(--accent-green); margin: 0 0 0.15rem 0; font-weight: 700; font-size: 0.85rem;">Paiement 100% securise</h4>
+                            <p style="color: var(--accent-green); margin: 0; font-size: 0.8rem; opacity: 0.8;">Paiement a la livraison uniquement</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Order Summary -->
+            <div>
+                <div style="position: sticky; top: 80px;">
+                    <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-color); margin-bottom: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                            <div>
+                                <h2 style="color: var(--text-primary); font-size: 1.3rem; margin: 0; font-weight: 800;">Votre commande</h2>
+                                <p style="color: var(--text-secondary); margin: 0.15rem 0 0 0; font-size: 0.8rem;">{{ orders|length }} article{{ orders|length|pluralize }}</p>
+                            </div>
+                        </div>
+
+                        <div style="max-height: 300px; overflow-y: auto; margin-bottom: 1.5rem;">
+                            {% for order in orders %}
+                                <div style="display: flex; gap: 0.75rem; padding: 0.8rem; background: var(--bg-surface-light); border-radius: var(--radius-sm); margin-bottom: 0.6rem; border: 1px solid var(--border-color);">
+                                    <div style="width: 60px; height: 60px; border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0;">
+                                        <img src="{{ order.product.picture.url }}" alt="{{ order.product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    <div style="flex: 1; min-width: 0;">
+                                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                                            <div style="min-width: 0;">
+                                                <h4 style="color: var(--text-primary); margin: 0 0 0.3rem 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ order.product.name }}</h4>
+                                                <p style="color: var(--text-muted); margin: 0; font-size: 0.78rem;">Qte: {{ order.quantity }}</p>
+                                            </div>
+                                            <div style="text-align: right; flex-shrink: 0;">
+                                                <div style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem;">
+                                                    {% widthratio order.product.price 1 order.quantity %} FCFA
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Total Summary -->
+                        <div style="background: var(--bg-surface-light); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+                                <span style="color: var(--text-secondary); font-size: 0.9rem;">Sous-total</span>
+                                <span style="color: var(--text-primary); font-weight: 700;">{{ total|floatformat:0 }} FCFA</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                                <span style="color: var(--text-secondary); font-size: 0.9rem;">Livraison</span>
+                                <span style="color: var(--text-primary); font-weight: 700;">{{ shipping_cost|floatformat:0 }} FCFA</span>
+                            </div>
+                            <div style="height: 1px; background: var(--border-color); margin: 0.75rem 0;"></div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-primary); font-size: 1.1rem; font-weight: 800;">Total</span>
+                                <div style="text-align: right;">
+                                    <span style="color: var(--accent-cyan); font-size: 1.8rem; font-weight: 900; display: block; line-height: 1;">{{ total_with_shipping|floatformat:0 }}</span>
+                                    <span style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">FCFA</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Delivery Info -->
+                        <div style="background: var(--accent-cyan-dim); padding: 0.8rem 1rem; border-radius: var(--radius-sm); margin-top: 1rem; border-left: 3px solid var(--accent-cyan);">
+                            <p style="color: var(--accent-cyan); margin: 0; font-size: 0.8rem; font-weight: 600;">
+                                Abidjan: 24-48h | Autres villes: 3-5 jours
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <a href="{% url 'cart' %}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                            Modifier mon panier
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .enhanced-submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent-green);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            letter-spacing: 0.02em;
+        }
+
+        .enhanced-submit-btn:hover:not(:disabled) {
+            background: #33ff99;
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.2);
+        }
+
+        .address-option:hover {
+            border-color: var(--accent-cyan) !important;
+            background: var(--accent-cyan-dim) !important;
+        }
+
+        .address-option.selected {
+            border-color: var(--accent-cyan) !important;
+            background: var(--accent-cyan-dim) !important;
+        }
+
+        .address-option.selected .selection-indicator { border-color: var(--accent-cyan); }
+        .address-option.selected .inner-dot { opacity: 1 !important; }
+
+        @media (max-width: 900px) {
+            .checkout-layout { grid-template-columns: 1fr !important; }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const defaultAddressId = document.getElementById('selectedAddressId').value;
+            if (defaultAddressId) {
+                const el = document.getElementById('address-' + defaultAddressId);
+                if (el) selectAddress(defaultAddressId, el);
+            }
+
+            const submitBtn = document.querySelector('.enhanced-submit-btn');
+            const form = document.getElementById('selectAddressForm');
+            if (form) {
+                form.addEventListener('submit', function() {
+                    if (!document.getElementById('selectedAddressId').value) {
+                        alert('Veuillez selectionner une adresse.');
+                        return false;
+                    }
+                    submitBtn.innerHTML = '<span>Traitement en cours...</span>';
+                    submitBtn.disabled = true;
+                    return true;
+                });
+            }
+        });
+
+        function selectAddress(addressId, element) {
+            document.getElementById('selectedAddressId').value = addressId;
+            document.querySelectorAll('.address-option').forEach(function(addr) { addr.classList.remove('selected'); });
+            element.classList.add('selected');
+            var name = element.querySelector('h4').textContent.trim();
+            document.getElementById('selectedAddressText').textContent = 'Adresse : ' + name;
+            var submitBtn = document.querySelector('.enhanced-submit-btn');
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+            submitBtn.querySelector('span').textContent = 'Valider la commande';
+        }
+    </script>
+{% endblock %}

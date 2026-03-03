@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .edit-profile-container { max-width: 700px; margin: 0 auto; padding: 0 1rem 3rem; }
+    .edit-profile-header { margin-bottom: 1.5rem; border-bottom: 2px solid var(--accent-cyan); padding-bottom: 1rem; }
+    .edit-profile-header h1 { font-size: 1.6rem; margin: 0 0 0.3rem 0; color: var(--text-primary); font-weight: 800; }
+    .edit-profile-header p { color: var(--text-secondary); margin: 0; font-size: 0.85rem; }
+    .edit-profile-form { background: var(--bg-surface); padding: 1.75rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); }
+    .form-section { margin-bottom: 1.5rem; }
+    .form-section-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-color); }
+    .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--text-secondary); font-size: 0.82rem; }
+    .form-group input, .form-group textarea, .form-group select { padding: 0.7rem 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.9rem; font-family: inherit; transition: all var(--transition); background: var(--bg-surface-light); color: var(--text-primary); box-sizing: border-box; width: 100%; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 0 3px var(--accent-cyan-dim); }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-muted); }
+    .profile-picture-section { background: var(--bg-surface-light); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1rem; border: 1px solid var(--border-color); }
+    .profile-picture-preview { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 0.75rem; }
+    .picture-container { width: 120px; height: 120px; border-radius: 50%; overflow: hidden; background: var(--bg-surface); border: 3px solid var(--accent-cyan); flex-shrink: 0; }
+    .picture-container img { width: 100%; height: 100%; object-fit: cover; }
+    .picture-default { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-surface-hover); color: var(--accent-cyan); font-size: 2rem; font-weight: 800; }
+    .form-help-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+    .error-message { color: var(--accent-coral); font-size: 0.78rem; margin-top: 0.2rem; }
+    .form-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); }
+    .info-box { background: var(--accent-cyan-dim); border-left: 3px solid var(--accent-cyan); padding: 0.8rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; color: var(--accent-cyan); font-size: 0.82rem; }
+    .messages { list-style: none; padding: 0; margin-bottom: 1.25rem; }
+    .message { padding: 0.8rem 1rem; border-radius: var(--radius-sm); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.85rem; }
+    .message.success { background: var(--accent-green-dim); color: var(--accent-green); border-left: 3px solid var(--accent-green); }
+    .message.error { background: var(--accent-coral-dim); color: var(--accent-coral); border-left: 3px solid var(--accent-coral); }
+    .file-drop-zone { border: 1px dashed var(--accent-cyan); border-radius: var(--radius-sm); padding: 1.25rem; text-align: center; background: var(--bg-surface); transition: all var(--transition); margin-bottom: 0.75rem; cursor: pointer; }
+    .file-drop-zone.dragover { background: var(--accent-cyan-dim); border-color: var(--accent-cyan); }
+    .file-drop-zone p { margin: 0.25rem 0; color: var(--text-secondary); font-size: 0.82rem; }
+    .file-input-label { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.75rem 1rem; background: var(--accent-cyan); color: var(--bg-primary); border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; transition: all var(--transition); font-size: 0.9rem; }
+    .file-input-label:hover { background: #33ddff; box-shadow: var(--shadow-cyan); }
+    .form-group input[type="file"] { display: none; }
+    .file-name { margin-top: 0.5rem; padding: 0.5rem 0.75rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.8rem; }
+    .file-name.empty { color: var(--text-muted); font-style: italic; }
+    @media (max-width: 768px) {
+        .form-row { grid-template-columns: 1fr; }
+        .profile-picture-preview { flex-direction: column; align-items: center; }
+        .form-actions { flex-direction: column; }
+        .picture-container { width: 100px; height: 100px; }
+    }
+</style>
+
+<div class="edit-profile-container">
+    <div class="edit-profile-header">
+        <h1>Modifier mon Profil</h1>
+        <p>Mettez a jour vos informations personnelles</p>
+    </div>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="edit-profile-form">
+        {% csrf_token %}
+
+        <div class="form-section">
+            <h3 class="form-section-title">Photo de Profil</h3>
+            <div class="profile-picture-section">
+                <div class="profile-picture-preview">
+                    <div class="picture-container">
+                        {% if user.profile_picture and user.profile_picture.url != '/media/profile_pictures/default.png' %}
+                            <img src="{{ user.profile_picture.url }}" alt="Photo de profil actuelle">
+                        {% else %}
+                            <div class="picture-default">{{ user.get_initials }}</div>
+                        {% endif %}
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="file-drop-zone" id="dropZone">
+                            <p><strong style="color: var(--text-primary);">Glissez-deposez votre photo ici</strong></p>
+                            <p style="color: var(--text-muted); font-size: 0.75rem;">ou cliquez le bouton ci-dessous</p>
+                        </div>
+                        <div>
+                            {{ form.profile_picture }}
+                            <label for="{{ form.profile_picture.id_for_label }}" class="file-input-label">Choisir une photo</label>
+                        </div>
+                        <div class="file-name empty" id="fileName">Aucun fichier selectionne</div>
+                        {% if form.profile_picture.errors %}<div class="error-message">{{ form.profile_picture.errors.0 }}</div>{% endif %}
+                        <p class="form-help-text">JPEG, PNG, GIF, WebP. Max: 5 MB</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="form-section-title">Informations Personnelles</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<div class="error-message">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}<div class="error-message">{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div class="error-message">{{ form.email.errors.0 }}</div>{% endif %}
+                    <p class="form-help-text">Si vous changez votre email, une nouvelle verification sera necessaire.</p>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}<div class="error-message">{{ form.phone_number.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.birth_date.id_for_label }}">{{ form.birth_date.label }}</label>
+                    {{ form.birth_date }}
+                    {% if form.birth_date.errors %}<div class="error-message">{{ form.birth_date.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            Verifiez que vos informations sont correctes avant de soumettre.
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" style="flex: 1; padding: 0.85rem; background: var(--accent-cyan); color: var(--bg-primary); border: none; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all var(--transition); font-family: inherit;"
+                    onmouseover="this.style.background='#33ddff'" onmouseout="this.style.background='var(--accent-cyan)'">
+                Sauvegarder
+            </button>
+            <a href="{% url 'my_account' %}" style="flex: 0.6; padding: 0.85rem; background: var(--bg-surface-light); color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 600; text-align: center; border: 1px solid var(--border-color); transition: all var(--transition);">
+                Annuler
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    var fileInput = document.querySelector('input[type="file"]');
+    var fileNameDisplay = document.getElementById('fileName');
+    var dropZone = document.getElementById('dropZone');
+
+    function updateFileDisplay(name) {
+        if (name) { fileNameDisplay.textContent = name; fileNameDisplay.classList.remove('empty'); }
+        else { fileNameDisplay.textContent = 'Aucun fichier selectionne'; fileNameDisplay.classList.add('empty'); }
+    }
+
+    function previewImage(file) {
+        if (file && file.type.startsWith('image/')) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var c = document.querySelector('.picture-container');
+                if (c) c.innerHTML = '<img src="' + e.target.result + '" alt="Apercu" style="object-fit: cover;">';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function validateFile(file) {
+        var valid = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (valid.indexOf(file.type) === -1) { alert('Format non autorise. Accepte: JPEG, PNG, GIF, WebP'); return false; }
+        if (file.size > 5 * 1024 * 1024) { alert('Image trop volumineuse. Max: 5 MB'); return false; }
+        return true;
+    }
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            var file = this.files[0];
+            if (file) { if (validateFile(file)) { updateFileDisplay(file.name); previewImage(file); } else { this.value = ''; updateFileDisplay(''); } }
+            else updateFileDisplay('');
+        });
+    }
+
+    if (dropZone && fileInput) {
+        ['dragenter','dragover','dragleave','drop'].forEach(function(e) { dropZone.addEventListener(e, function(ev) { ev.preventDefault(); ev.stopPropagation(); }, false); });
+        ['dragenter','dragover'].forEach(function(e) { dropZone.addEventListener(e, function() { dropZone.classList.add('dragover'); }, false); });
+        ['dragleave','drop'].forEach(function(e) { dropZone.addEventListener(e, function() { dropZone.classList.remove('dragover'); }, false); });
+        dropZone.addEventListener('drop', function(e) { if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; fileInput.dispatchEvent(new Event('change', {bubbles:true})); } }, false);
+        dropZone.addEventListener('click', function() { fileInput.click(); });
+    }
+
+    document.querySelector('form').addEventListener('submit', function(e) {
+        var email = this.email ? this.email.value.trim() : '';
+        if (email && email.indexOf('@') === -1) { e.preventDefault(); alert('Adresse email invalide'); return; }
+        if (fileInput && fileInput.files.length > 0 && !validateFile(fileInput.files[0])) { e.preventDefault(); }
+    });
+</script>
+{% endblock %}

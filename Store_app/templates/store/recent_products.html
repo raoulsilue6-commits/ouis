@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Produits recemment consultes</h1>
+    <p>Retrouvez vos dernieres consultations</p>
+</div>
+
+{% if recently_viewed %}
+    <div style="background: var(--accent-cyan-dim); padding: 0.8rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; text-align: center; border: 1px solid rgba(0, 212, 255, 0.15);">
+        <p style="margin: 0; font-size: 0.9rem; color: var(--accent-cyan); font-weight: 600;">
+            {% if user.is_authenticated %}
+                Vous avez consulte <strong>{{ recently_viewed|length }}</strong> produit{{ recently_viewed|length|pluralize }} recemment
+            {% else %}
+                <strong>{{ recently_viewed|length }}</strong> produit{{ recently_viewed|length|pluralize }} consulte{{ recently_viewed|length|pluralize }} (session anonyme)
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="products-grid">
+        {% for item in recently_viewed %}
+            <div class="product-card">
+                <a href="{{ item.product.get_absolute_url }}" class="product-image-link">
+                    <div class="product-image-container">
+                        <img src="{{ item.product.picture.url }}" alt="{{ item.product.name }}" class="product-image">
+                        <span class="product-badge">
+                            {% if item.product.category == 'console' %}Console{% else %}{{ item.product.get_platform_display|default:"Jeu" }}{% endif %}
+                        </span>
+                        <span style="position: absolute; top: 10px; left: 10px; background: rgba(10,10,15,0.75); backdrop-filter: blur(8px); color: var(--text-primary); padding: 0.25rem 0.6rem; border-radius: var(--radius-full); font-size: 0.68rem; font-weight: 600; border: 1px solid var(--border-color);">
+                            Vues: {{ item.view_count }}
+                        </span>
+                    </div>
+                </a>
+
+                <div class="product-info">
+                    <h2 class="product-name">{{ item.product.name }}</h2>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin: 0.2rem 0 0.5rem;">
+                        Consulte le {{ item.viewed_at|date:"d/m/Y" }}
+                    </div>
+                    <div class="product-price">
+                        {{ item.product.price|floatformat:0 }} <span class="price-currency">FCFA</span>
+                    </div>
+                    <p style="color: {% if item.product.stock > 0 %}var(--accent-green){% else %}var(--accent-coral){% endif %}; font-weight: 600; margin: 0 0 0.75rem 0; font-size: 0.8rem;">
+                        {% if item.product.stock > 0 %}{{ item.product.stock }} en stock{% else %}Rupture de stock{% endif %}
+                    </p>
+                    <div class="product-actions">
+                        {% if user.is_authenticated %}
+                            {% if item.product.stock > 0 %}
+                                <a href="{% url 'add_to_cart' item.product.slug %}" class="product-link" style="flex: 1;">Ajouter</a>
+                            {% else %}
+                                <button class="product-link" disabled style="flex: 1; opacity: 0.4; cursor: not-allowed;">Indisponible</button>
+                            {% endif %}
+                            <button class="product-link product-link-secondary favorite-btn" data-favorite-slug="{{ item.product.slug }}" aria-label="Ajouter aux favoris" style="flex: 1; cursor: pointer;">
+                                Favoris
+                            </button>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="product-link" style="flex: 1;">Se connecter</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 1rem; display: block; opacity: 0.5;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <h2>Aucun historique de consultation</h2>
+        <p>Parcourez nos produits pour les voir apparaitre ici !</p>
+        <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.25rem; flex-wrap: wrap;">
+            <a href="{% url 'index' %}" class="btn btn-primary">Decouvrir les produits</a>
+            <a href="{% url 'search' %}" class="btn btn-secondary">Rechercher</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

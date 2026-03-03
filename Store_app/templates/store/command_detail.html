@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Commande validee</h1>
+        <p>Votre commande #{{ command.id }} a ete enregistree</p>
+    </div>
+
+    <div style="max-width: 800px; margin: 0 auto; padding: 0 1.5rem 3rem;">
+        <div style="background: var(--bg-surface); border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-color);">
+            <h2 style="color: var(--text-primary); font-size: 1.4rem; margin-bottom: 1.25rem; font-weight: 800;">
+                Commande #{{ command.id }}
+            </h2>
+
+            <div style="background: var(--bg-surface-light); padding: 0.85rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; border: 1px solid var(--border-color);">
+                <p style="color: var(--text-secondary); margin: 0.2rem 0; font-size: 0.85rem;"><strong style="color: var(--text-primary);">Date:</strong> {{ command.created_at|date:"d/m/Y a H:i" }}</p>
+                <p style="color: var(--text-secondary); margin: 0.2rem 0; font-size: 0.85rem;"><strong style="color: var(--text-primary);">Statut:</strong>
+                    <span style="color: var(--accent-green); font-weight: 700;">{{ command.get_status_display }}</span>
+                </p>
+            </div>
+
+            <h3 style="color: var(--text-primary); margin-bottom: 0.75rem; font-size: 1rem;">Articles commandes :</h3>
+            {% for order in orders %}
+                <div style="display: flex; justify-content: space-between; padding: 0.85rem 1rem; background: var(--bg-surface-light); border-radius: var(--radius-sm); margin-bottom: 0.6rem; border: 1px solid var(--border-color);">
+                    <div>
+                        <strong style="color: var(--text-primary); font-size: 0.9rem;">{{ order.product.name }}</strong>
+                        <p style="color: var(--text-muted); margin: 0.15rem 0 0 0; font-size: 0.82rem;">Quantite: {{ order.quantity }}</p>
+                    </div>
+                    <strong style="color: var(--accent-cyan); font-size: 0.95rem;">{% widthratio order.product.price 1 order.quantity %} FCFA</strong>
+                </div>
+            {% endfor %}
+
+            <div style="background: var(--bg-surface-light); padding: 1.25rem; border-radius: var(--radius-md); margin-top: 1.25rem; border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Sous-total</span>
+                    <strong style="color: var(--text-primary);">{{ command.total_price|floatformat:0 }} FCFA</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Livraison</span>
+                    <strong style="color: var(--text-primary);">{{ command.shipping_cost|floatformat:0 }} FCFA</strong>
+                </div>
+                <div style="height: 1px; background: var(--border-color); margin: 0.75rem 0;"></div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-primary); font-size: 1.2rem; font-weight: 800;">Total</span>
+                    <span style="color: var(--accent-cyan); font-size: 1.6rem; font-weight: 900;">{{ command.get_total|floatformat:0 }} FCFA</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="{% url 'index' %}" class="product-link" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.5rem; width: auto;">
+                    Continuer mes achats
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

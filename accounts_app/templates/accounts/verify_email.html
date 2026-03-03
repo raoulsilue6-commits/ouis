@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>📧 Vérification de l'email</h1>
+        <p>Un code a été envoyé à {{ user.email }}</p>
+    </div>
+
+    <div class="form-container">
+        <div class="form-card">
+            <h2 class="form-title">Entrez le code de vérification</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background: {% if message.tags == 'error' %}linear-gradient(135deg, #ffebee, #ffcdd2){% else %}linear-gradient(135deg, #e8f5e9, #c8e6c9){% endif %}; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; border-left: 4px solid {% if message.tags == 'error' %}#f44336{% else %}#4caf50{% endif %};">
+                        <p style="color: {% if message.tags == 'error' %}#c62828{% else %}#2e7d32{% endif %}; margin: 0; font-weight: 600;">{{ message }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="simple-form">
+                {% csrf_token %}
+
+                <div class="form-field">
+                    <label for="code">Code à 6 chiffres</label>
+                    <input
+                        id="code"
+                        type="text"
+                        name="code"
+                        placeholder="Entrez le code reçu par email"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        required
+                        autofocus
+                        style="text-align: center; font-size: 2rem; letter-spacing: 0.5rem; font-weight: 700;"
+                    >
+                </div>
+
+                <button type="submit" class="form-button">
+                    ✅ Vérifier
+                </button>
+            </form>
+
+            <div class="form-footer">
+                <p>Code non reçu ?</p>
+                <a href="{% url 'signup' %}" style="color: #667eea; font-weight: 600;">Renvoyer un code</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
